@@ -1,6 +1,6 @@
 package MojoX::Renderer::IncludeLater;
 
-our $VERSION = '0.30';
+our $VERSION = '0.02';
 
 use Mojo::Base 'Mojolicious::Plugin';
 
@@ -22,10 +22,10 @@ sub register {
       my ($self, $output, $format) = @_;
       while(my ($id) = $$output =~ /(\0IL\0\d+\0)/m) {
         my ($template, $args) = @{$self->stash->{'mojo.x.include_later'}->{$id}};
-        my $string = $self->render_to_string(template => $template, $args ? %$args : ());
-        warn "Error rendering include_later" unless defined $string;
+        my ($op, $format) = $app->renderer->render($self, { partial => 1, template => $template, $args ? %$args : () });
+        $app->log->warn("Error rendering include_later") if !$op;
         $id = quotemeta $id;
-        $$output =~ s/$id/$string/m;
+        $$output =~ s/$id/$op/m;
       }
     });
 }
