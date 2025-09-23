@@ -25,6 +25,7 @@ sub register {
         my ($op, $format) = $app->renderer->render($self, { partial => 1, template => $template, $args ? %$args : () });
         $app->log->warn("Error rendering include_later") if !$op;
         $id = quotemeta $id;
+        $op = '' unless $op;
         $$output =~ s/$id/$op/m;
       }
     });
